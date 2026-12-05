@@ -104,19 +104,11 @@ export function createFlavorLabelTextures(flavor, brand) {
   ctx.fillStyle = flavor.neon;
   ctx.fillText(`${flavor.code}  //  HIGH CARBONATION 6.4 G/L`, frontX, 108);
 
-  // Крупный логотип бренда РАЗРЯД
+  // Крупный логотип бренда РАЗРЯД (печатная краска без паразитного свечения)
   const brandTitle = (brand?.name || 'РАЗРЯД').toUpperCase();
   ctx.font = '900 124px "Unbounded", system-ui, sans-serif';
   ctx.fillStyle = '#f8fbff';
   ctx.fillText(brandTitle, frontX, 224);
-
-  // Тонкий неоновый дубль названия в emissive-карту
-  ectx.textAlign = 'center';
-  ectx.textBaseline = 'middle';
-  ectx.font = '900 124px "Unbounded", system-ui, sans-serif';
-  ectx.strokeStyle = flavor.neon;
-  ectx.lineWidth = 4;
-  ectx.strokeText(brandTitle, frontX, 224);
 
   // Подзаголовок под брендом
   ctx.font = '700 24px "Manrope", system-ui, sans-serif';
@@ -164,13 +156,6 @@ export function createFlavorLabelTextures(flavor, brand) {
   ctx.beginPath();
   ctx.roundRect(pillX, pillY, pillW, pillH, 46);
   ctx.fill();
-
-  ectx.fillStyle = flavor.neon;
-  ectx.globalAlpha = 0.42;
-  ectx.beginPath();
-  ectx.roundRect(pillX, pillY, pillW, pillH, 46);
-  ectx.fill();
-  ectx.globalAlpha = 1.0;
 
   ctx.font = '800 50px "Unbounded", system-ui, sans-serif';
   ctx.fillStyle = '#06090f';

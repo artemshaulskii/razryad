@@ -60,6 +60,7 @@ def test_landing_3d_can_flight_and_checkout(live_server_url: str) -> None:
         page.wait_for_timeout(450)
 
         assert page_errors == [], f"Ошибки JS на странице: {page_errors}"
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
         # 1. Проверяем начальную позу банки в Hero (справа)
         hero_pose = page.evaluate("window.__RAZRYAD_READY__.getCanPose()")
@@ -100,4 +101,14 @@ def test_landing_3d_can_flight_and_checkout(live_server_url: str) -> None:
         assert "RZ-" in result_text
 
         assert page_errors == [], f"Ошибки JS после взаимодействий: {page_errors}"
+        page.close()
+
+        # 5. Мобильный экран (390x844): отсутствие горизонтального скролла и ошибок
+        mob_ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        mob_page = mob_ctx.new_page()
+        mob_page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+        mob_page.goto(live_server_url, wait_until="networkidle")
+        mob_page.wait_for_selector("body[data-ready='true']", timeout=15000)
+        assert mob_page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert page_errors == []
         browser.close()

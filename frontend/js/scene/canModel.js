@@ -107,12 +107,12 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
 
   // Полированный холодный алюминий
   const aluminumMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#d8e0eb'),
-    metalness: 0.94,
-    roughness: 0.2,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 1.85,
+    color: new THREE.Color('#cfd8e3'),
+    metalness: 0.95,
+    roughness: 0.22,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 1.25,
   });
 
   const bodyMesh = new THREE.Mesh(buildAluminumProfile(), aluminumMat);
@@ -130,12 +130,12 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
     map: labelSets[0].colorTex,
     emissive: new THREE.Color('#ffffff'),
     emissiveMap: labelSets[0].emissiveTex,
-    emissiveIntensity: 1.05,
-    metalness: 0.32,
-    roughness: 0.26,
-    clearcoat: 0.68,
+    emissiveIntensity: 0.22,
+    metalness: 0.38,
+    roughness: 0.28,
+    clearcoat: 0.52,
     clearcoatRoughness: 0.14,
-    envMapIntensity: 1.35,
+    envMapIntensity: 1.05,
   });
 
   const labelMesh = new THREE.Mesh(labelGeo, labelMat);

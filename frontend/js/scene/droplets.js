@@ -35,7 +35,7 @@ function sampleCanSurface(y) {
  * Геометрия пухлой капли воды, слегка вытянутой вниз под силой тяжести.
  */
 function createTeardropGeometry() {
-  const geo = new THREE.SphereGeometry(1, 18, 14);
+  const geo = new THREE.SphereGeometry(1, 22, 16);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
@@ -44,15 +44,15 @@ function createTeardropGeometry() {
 
     // Сплющиваем основание капли, прилегающее к стенке банки (ось Z направлена наружу по нормали)
     if (z < 0) {
-      z *= 0.25;
+      z *= 0.22;
     } else {
-      z *= 0.88;
+      z *= 0.96;
     }
 
     // Лёгкая каплевидность: верх чуть уже, низ чуть полнее
-    const bulge = 1 - 0.18 * y;
+    const bulge = 1 - 0.16 * y;
     x *= bulge;
-    y *= 1.18;
+    y *= 1.16;
 
     pos.setXYZ(i, x, y, z);
   }
@@ -61,8 +61,8 @@ function createTeardropGeometry() {
 }
 
 export function createCondensationDroplets({
-  heroCount = 145,
-  microCount = 620,
+  heroCount = 160,
+  microCount = 260,
   slidingCount = 6,
 } = {}) {
   const group = new THREE.Group();
@@ -71,29 +71,35 @@ export function createCondensationDroplets({
   const rand = mulberry32(20260512);
 
   const dropGeo = createTeardropGeometry();
-  const microGeo = new THREE.SphereGeometry(1, 8, 6);
+  const microGeo = new THREE.SphereGeometry(1, 10, 8);
 
+  // Настоящая прозрачная вода: преломляет этикетку под собой и зеркально отражает студийные софтбоксы
   const waterMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#eef9ff'),
-    transparent: true,
-    opacity: 0.72,
-    roughness: 0.03,
-    metalness: 0.08,
-    ior: 1.38,
-    reflectivity: 1.0,
+    color: new THREE.Color('#ffffff'),
+    transmission: 1.0,
+    thickness: 0.34,
+    ior: 1.35,
+    roughness: 0.025,
+    metalness: 0.0,
+    attenuationColor: new THREE.Color('#d8eeff'),
+    attenuationDistance: 0.9,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.02,
-    envMapIntensity: 3.1,
+    clearcoatRoughness: 0.015,
+    specularIntensity: 1.0,
+    envMapIntensity: 1.55,
   });
 
   const dewMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#d9f0ff'),
-    transparent: true,
-    opacity: 0.58,
-    roughness: 0.08,
-    metalness: 0.12,
+    color: new THREE.Color('#ffffff'),
+    transmission: 0.96,
+    thickness: 0.12,
+    ior: 1.34,
+    roughness: 0.05,
+    metalness: 0.0,
     clearcoat: 1.0,
-    envMapIntensity: 2.4,
+    clearcoatRoughness: 0.03,
+    specularIntensity: 1.0,
+    envMapIntensity: 1.35,
   });
 
   // 1. Крупные и средние капли без грубых пересечений
