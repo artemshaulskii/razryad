@@ -44,23 +44,45 @@ function buildAluminumProfile() {
   return new THREE.LatheGeometry(pts, 72);
 }
 
-function buildPullTabMesh(metalMaterial) {
-  const tabGroup = new THREE.Group();
+function buildPullTabMechanism(metalMaterial) {
+  const lidGroup = new THREE.Group();
+
+  // 1. Тёмное отверстие питьевого горлышка (открывается при продавливании клапана)
+  const holeGeo = new THREE.CircleGeometry(0.168, 32);
+  holeGeo.rotateX(-Math.PI / 2);
+  holeGeo.scale(0.86, 1, 1.15);
+  const holeMat = new THREE.MeshBasicMaterial({ color: '#020306' });
+  const holeMesh = new THREE.Mesh(holeGeo, holeMat);
+  holeMesh.position.set(0, 1.549, 0.25);
+  holeMesh.visible = false;
+  lidGroup.add(holeMesh);
+
+  // 2. Продавливаемый алюминиевый клапан на петле у заклёпки
+  const flapPivot = new THREE.Group();
+  flapPivot.position.set(0, 1.5505, 0.105);
+  const flapGeo = new THREE.CircleGeometry(0.164, 32);
+  flapGeo.rotateX(-Math.PI / 2);
+  flapGeo.scale(0.85, 1, 1.14);
+  const flapMesh = new THREE.Mesh(flapGeo, metalMaterial);
+  flapMesh.position.set(0, 0, 0.145);
+  flapPivot.add(flapMesh);
+  lidGroup.add(flapPivot);
+
+  // 3. Шарнир ключа-язычка с осью вращения на центральной заклёпке
+  const tabPivot = new THREE.Group();
+  tabPivot.position.set(0, 1.564, 0.02);
 
   const shape = new THREE.Shape();
-  // Контур ключа: заднее кольцо под палец + передний носик-рычаг
   shape.moveTo(-0.145, -0.22);
   shape.quadraticCurveTo(-0.175, 0.0, -0.125, 0.2);
   shape.quadraticCurveTo(0.0, 0.27, 0.125, 0.2);
   shape.quadraticCurveTo(0.175, 0.0, 0.145, -0.22);
   shape.quadraticCurveTo(0.0, -0.3, -0.145, -0.22);
 
-  // Отверстие под палец в задней части ключа
   const fingerHole = new THREE.Path();
   fingerHole.absellipse(0, -0.11, 0.085, 0.095, 0, Math.PI * 2, false, 0);
   shape.holes.push(fingerHole);
 
-  // Малое переднее окошко у заклёпки
   const frontSlot = new THREE.Path();
   frontSlot.absellipse(0, 0.11, 0.055, 0.04, 0, Math.PI * 2, false, 0);
   shape.holes.push(frontSlot);
@@ -76,15 +98,16 @@ function buildPullTabMesh(metalMaterial) {
   tabGeo.rotateX(-Math.PI / 2);
 
   const tabMesh = new THREE.Mesh(tabGeo, metalMaterial);
-  tabMesh.position.set(0, 1.564, 0.05);
-  tabMesh.rotation.x = -0.045; // лёгкий реалистичный подъём хвостика ключа
-  tabGroup.add(tabMesh);
+  tabMesh.position.set(0, 0, 0.03);
+  tabPivot.add(tabMesh);
+  tabPivot.rotation.x = -0.045;
+  lidGroup.add(tabPivot);
 
   // Центральная заклёпка
   const rivetGeo = new THREE.CylinderGeometry(0.042, 0.046, 0.026, 24);
   const rivet = new THREE.Mesh(rivetGeo, metalMaterial);
   rivet.position.set(0, 1.562, 0.02);
-  tabGroup.add(rivet);
+  lidGroup.add(rivet);
 
   // Насечка питьевого клапана на крышке
   const scoreRingGeo = new THREE.TorusGeometry(0.175, 0.0065, 8, 36);
@@ -92,9 +115,14 @@ function buildPullTabMesh(metalMaterial) {
   scoreRingGeo.scale(0.86, 1, 1.15);
   const scoreRing = new THREE.Mesh(scoreRingGeo, metalMaterial);
   scoreRing.position.set(0, 1.55, 0.25);
-  tabGroup.add(scoreRing);
+  lidGroup.add(scoreRing);
 
-  return tabGroup;
+  // Точка вылета пузырьков в локальных координатах крышки
+  const mouthAnchor = new THREE.Object3D();
+  mouthAnchor.position.set(0, 1.57, 0.25);
+  lidGroup.add(mouthAnchor);
+
+  return { lidGroup, tabPivot, flapPivot, holeMesh, mouthAnchor };
 }
 
 export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
@@ -118,8 +146,8 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
   const bodyMesh = new THREE.Mesh(buildAluminumProfile(), aluminumMat);
   rig.add(bodyMesh);
 
-  const pullTab = buildPullTabMesh(aluminumMat);
-  rig.add(pullTab);
+  const { lidGroup, tabPivot, flapPivot, holeMesh, mouthAnchor } = buildPullTabMechanism(aluminumMat);
+  rig.add(lidGroup);
 
   // Предварительно генерируем текстуры этикеток для всех вкусов
   const labelSets = flavors.map((flavor) => createFlavorLabelTextures(flavor, brand));
@@ -154,6 +182,21 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
   let bonusSpin = 0;
   let targetBonusSpin = 0;
   let popScale = 0;
+  let openTarget = 0;
+  let openProgress = 0;
+
+  function setOpen(isOpen) {
+    const next = isOpen ? 1 : 0;
+    if (next === 1 && openTarget === 0) {
+      popScale = Math.max(popScale, 0.055);
+    }
+    openTarget = next;
+  }
+
+  function getMouthWorldPosition(out = new THREE.Vector3()) {
+    rig.updateWorldMatrix(true, false);
+    return mouthAnchor.getWorldPosition(out);
+  }
 
   function setFlavor(index, withSpinImpulse = false) {
     const safeIdx = ((index % labelSets.length) + labelSets.length) % labelSets.length;
@@ -177,6 +220,13 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
   function update(dt, elapsed, pointer = { x: 0, y: 0 }, mouseTilt = 0.16) {
     droplets.update(elapsed);
 
+    // Плавная анимация открытия язычка и продавливания клапана внутрь банки
+    openProgress += (openTarget - openProgress) * (1 - Math.exp(-8.0 * dt));
+    const leverPeak = Math.sin(openProgress * Math.PI) * 0.28;
+    tabPivot.rotation.x = -0.045 + openProgress * 0.64 + leverPeak;
+    flapPivot.rotation.x = openProgress * 1.15;
+    holeMesh.visible = openProgress > 0.03;
+
     // Плавное докручивание при ручном выборе вкуса или заказе коробки
     const damp = 1 - Math.exp(-7.5 * dt);
     bonusSpin += (targetBonusSpin - bonusSpin) * damp;
@@ -199,6 +249,9 @@ export function createSodaCan({ flavors, brand, dropletSettings = {} }) {
     root,
     rig,
     setFlavor,
+    setOpen,
+    getOpenProgress: () => openProgress,
+    getMouthWorldPosition,
     triggerCelebration,
     update,
     getActiveFlavorIndex: () => activeFlavorIndex,

@@ -85,11 +85,15 @@ def test_landing_3d_can_flight_and_checkout(live_server_url: str) -> None:
         assert flavors_pose["x"] > 1.0
         assert flavors_pose["ry"] > 5.0, "Банка должна вращаться при прокрутке вкусов"
 
-        # 4. Переходим к покупке коробки (#buy), банка становится в центр (x ~ 0), оформляем заказ
+        # 4. Переходим к покупке коробки (#buy): банка в центре, открывает клапан и пускает пузырьки
         page.evaluate("document.querySelector('#buy').scrollIntoView({ behavior: 'instant' })")
-        page.wait_for_timeout(750)
+        page.wait_for_timeout(850)
         buy_pose = page.evaluate("window.__RAZRYAD_READY__.getCanPose()")
+        open_progress = page.evaluate("window.__RAZRYAD_READY__.getCanOpenProgress()")
+        fizz_count = page.evaluate("window.__RAZRYAD_READY__.getActiveFizzCount()")
         assert abs(buy_pose["x"]) < 0.85, f"В секции покупки банка должна быть по центру, получено: {buy_pose}"
+        assert open_progress > 0.5, f"Крышка банки должна открыться в конце сайта, получено: {open_progress}"
+        assert fizz_count > 0, f"Из открытой банки должны вылетать пузырьки, получено: {fizz_count}"
 
         page.fill("#orderName", "Артём")
         page.fill("#orderContact", "+7 999 555-44-33")

@@ -31,9 +31,9 @@ export const FLIGHT_KEYFRAMES = [
   { section: '#reviews', at: 0.0, vhOffset: 0.0, pose: pose(-2.32, -1.18, 0.14, 0.3, TAU * 4.42, 0.18, 0.76) },
   { section: '#reviews', at: 0.45, vhOffset: 0.0, pose: pose(-2.2, -1.1, 0.2, 0.25, TAU * 4.68, 0.12, 0.78) },
 
-  // 5. ПОКУПКА КОРОБКИ: к началу секции банка приземляется на подиум в центре конфигуратора
-  { section: '#buy', at: 0.0, vhOffset: 0.0, pose: pose(0.0, -0.3, 0.34, 0.22, TAU * 5.0, 0.0, 0.94) },
-  { section: '#buy', at: 0.65, vhOffset: 0.0, pose: pose(0.0, -0.32, 0.36, 0.24, TAU * 5.0, 0.0, 0.95) },
+  // 5. ПОКУПКА КОРОБКИ: банка приземляется в центр, наклоняется крышкой к зрителю и открывается
+  { section: '#buy', at: 0.0, vhOffset: 0.0, pose: pose(0.0, -0.34, 0.36, 0.34, TAU * 5.0, 0.0, 0.94) },
+  { section: '#buy', at: 0.65, vhOffset: 0.0, pose: pose(0.0, -0.35, 0.38, 0.36, TAU * 5.0, 0.0, 0.95) },
 ];
 
 const POSE_KEYS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 'scale'];

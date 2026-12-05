@@ -5,6 +5,7 @@
  * 3. Поднимает UI, плавный скролл Lenis, 3D-сцену Three.js и траекторию полёта банки
  */
 
+import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -14,6 +15,7 @@ import { applyFlavorTheme, initUI } from './ui.js';
 import { createSceneManager } from './scene/sceneManager.js';
 import { createSodaCan } from './scene/canModel.js';
 import { createFizzSparks } from './scene/sparks.js';
+import { createFizzEmitter } from './scene/fizz.js';
 import { createScrollFlight } from './scrollFlight.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,6 +55,8 @@ async function bootstrap() {
   let sceneMgr = null;
   let sodaCan = null;
   let sparks = null;
+  let fizzEmitter = null;
+  const mouthWorldPos = new THREE.Vector3();
 
   try {
     sceneMgr = createSceneManager(canvas, SCENE_SETTINGS, flavors[0]);
@@ -69,6 +73,9 @@ async function bootstrap() {
 
     sparks = createFizzSparks(SCENE_SETTINGS.sparksCount, flavors[0]?.neon);
     sceneMgr.scene.add(sparks.points);
+
+    fizzEmitter = createFizzEmitter({ maxBubbles: 150, initialHex: flavors[0]?.neon });
+    sceneMgr.scene.add(fizzEmitter.mesh);
   } catch (webglErr) {
     console.error('Ошибка инициализации WebGL:', webglErr);
   }
@@ -85,6 +92,7 @@ async function bootstrap() {
     if (sodaCan) sodaCan.setFlavor(clamped, withImpulse);
     if (sceneMgr) sceneMgr.setFlavorLighting(flavor);
     if (sparks) sparks.setColor(flavor.neon);
+    if (fizzEmitter) fizzEmitter.setColor(flavor.neon);
   }
 
   const ui = initUI(catalog, {
@@ -100,7 +108,13 @@ async function bootstrap() {
       }
     },
     onOrderCelebrate() {
-      if (sodaCan) sodaCan.triggerCelebration();
+      if (sodaCan) {
+        sodaCan.triggerCelebration();
+        if (fizzEmitter) {
+          sodaCan.getMouthWorldPosition(mouthWorldPos);
+          fizzEmitter.burst(mouthWorldPos, 72);
+        }
+      }
     },
   });
 
@@ -146,6 +160,7 @@ async function bootstrap() {
 
   // Единый цикл рендера и сглаживания полёта банки
   let prevTime = performance.now() / 1000;
+  let hasFiredOpenBurst = false;
 
   gsap.ticker.add((time) => {
     if (lenis) {
@@ -176,14 +191,21 @@ async function bootstrap() {
     sodaCan.root.rotation.set(currentPose.rx, currentPose.ry, currentPose.rz);
     sodaCan.root.scale.setScalar(currentPose.scale);
 
-    // Автопереключение вкусов при прокрутке секции #flavors и возврат выбранного вкуса в #buy
+    // Автопереключение вкусов при прокрутке секции #flavors и открытие банки с пузырьками в #buy
     const scrollState = flight.getScrollFlavorState(scrollY, flavors.length);
+    const inBuyZone = scrollState.zone === 'buy';
+    sodaCan.setOpen(inBuyZone);
+
+    if (!inBuyZone) {
+      hasFiredOpenBurst = false;
+    }
+
     if (scrollState.zone === 'flavors' && scrollState.index !== null) {
       ui.setFlavorsSectionIndex(scrollState.index);
       switchActiveFlavor(scrollState.index, false);
     } else if (scrollState.zone === 'intro') {
       switchActiveFlavor(0, false);
-    } else if (scrollState.zone === 'buy') {
+    } else if (inBuyZone) {
       const shopIdx = ui.getSelectedShopFlavorIndex();
       switchActiveFlavor(shopIdx, false);
     }
@@ -192,6 +214,19 @@ async function bootstrap() {
     pointer.y += (pointer.targetY - pointer.y) * (1 - Math.exp(-6 * dt));
 
     sodaCan.update(dt, now, pointer, SCENE_SETTINGS.mouseTiltAmount);
+
+    if (fizzEmitter) {
+      if (inBuyZone && sodaCan.getOpenProgress() > 0.35) {
+        sodaCan.getMouthWorldPosition(mouthWorldPos);
+        if (!hasFiredOpenBurst) {
+          hasFiredOpenBurst = true;
+          fizzEmitter.burst(mouthWorldPos, 48);
+        }
+        fizzEmitter.emitStream(mouthWorldPos, dt, 26);
+      }
+      fizzEmitter.update(dt, now);
+    }
+
     sparks.update(dt, now);
     sceneMgr.updateLightsAndHalo(dt, sodaCan.root.position);
     sceneMgr.render();
@@ -203,6 +238,8 @@ async function bootstrap() {
     flight,
     switchActiveFlavor,
     getCanPose: () => ({ ...currentPose }),
+    getCanOpenProgress: () => (sodaCan ? sodaCan.getOpenProgress() : 0),
+    getActiveFizzCount: () => (fizzEmitter ? fizzEmitter.getActiveCount() : 0),
   };
   document.body.dataset.ready = 'true';
 }
