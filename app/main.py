@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -16,6 +16,12 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         description="Локальный сервер и API брендированного 3D-лендинга газировки «РАЗРЯД».",
     )
+
+    @application.middleware("http")
+    async def disable_browser_cache(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
 
     application.include_router(api_router)
 
