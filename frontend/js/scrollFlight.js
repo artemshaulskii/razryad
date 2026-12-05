@@ -28,8 +28,8 @@ export const FLIGHT_KEYFRAMES = [
   { section: '#flavors', at: 0.72, vhOffset: 0.0, pose: pose(2.14, 0.04, 0.44, 0.15, TAU * 4.0, 0.08, 1.06) },
 
   // 4. ОТЗЫВЫ: к началу секции банка уже в левой нише строго под сводкой рейтинга
-  { section: '#reviews', at: 0.0, vhOffset: 0.0, pose: pose(-2.32, -1.18, 0.14, 0.3, TAU * 4.42, 0.18, 0.76) },
-  { section: '#reviews', at: 0.45, vhOffset: 0.0, pose: pose(-2.2, -1.1, 0.2, 0.25, TAU * 4.68, 0.12, 0.78) },
+  { section: '#reviews', at: 0.0, vhOffset: 0.0, pose: pose(-2.32, -1.28, 0.14, 0.3, TAU * 4.42, 0.18, 0.75) },
+  { section: '#reviews', at: 0.45, vhOffset: 0.0, pose: pose(-2.2, -1.2, 0.2, 0.25, TAU * 4.68, 0.12, 0.77) },
 
   // 5. ПОКУПКА КОРОБКИ: банка приземляется в центр, наклоняется крышкой к зрителю и открывается
   { section: '#buy', at: 0.0, vhOffset: 0.0, pose: pose(0.0, -0.34, 0.36, 0.34, TAU * 5.0, 0.0, 0.94) },

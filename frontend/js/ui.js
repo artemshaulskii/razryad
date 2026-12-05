@@ -77,7 +77,7 @@ export function initUI(catalog, callbacks = {}) {
     .map(
       (f, idx) => `
       <button type="button" class="flavor-tab" role="tab" data-idx="${idx}" aria-selected="${idx === 0}">
-        <span class="flavor-tab__dot" style="background:${f.neon};box-shadow:0 0 8px ${f.neon}"></span>
+        <span class="flavor-tab__idx">[${f.index_label}]</span>
         <span>${f.name}</span>
       </button>`
     )
@@ -100,8 +100,11 @@ export function initUI(catalog, callbacks = {}) {
     });
 
     cardHost.innerHTML = `
-      <article class="flavor-panel glass-panel" data-flavor-id="${f.id}">
-        <span class="flavor-panel__code">${f.code} · ${f.stamp}</span>
+      <article class="flavor-panel zine-panel" data-flavor-id="${f.id}">
+        <div class="flavor-panel__strip">
+          <span class="flavor-panel__code">${f.code} // ${f.stamp}</span>
+          <span class="flavor-panel__temp">T° +2...+5 °C</span>
+        </div>
         <h3 class="flavor-panel__title">${f.name}</h3>
         <p class="flavor-panel__tagline">${f.tagline}</p>
         <p class="flavor-panel__desc">${f.description}</p>
@@ -109,10 +112,10 @@ export function initUI(catalog, callbacks = {}) {
           ${f.notes.map((note) => `<li>${note}</li>`).join('')}
         </ul>
         <div class="flavor-specs-bar">
-          <span><strong>${f.kcal}</strong> ккал</span>
-          <span><strong>${f.caffeine_mg} мг</strong> кофеина</span>
-          <span><strong>${f.co2_gl} г/л</strong> CO₂</span>
-          <span><strong>${brand.volume_ml}</strong> мл</span>
+          <span><strong>${f.kcal}</strong> ККАЛ</span>
+          <span><strong>${f.caffeine_mg} МГ</strong> КОФЕИН</span>
+          <span><strong>${f.co2_gl} Г/Л</strong> CO₂</span>
+          <span><strong>${brand.volume_ml}</strong> МЛ</span>
         </div>
       </article>
     `;
@@ -134,19 +137,19 @@ export function initUI(catalog, callbacks = {}) {
   const reviewsEl = document.getElementById('reviewsList');
   reviewsEl.innerHTML = reviews
     .map(
-      (r) => `
-      <article class="review-card glass-panel">
+      (r, idx) => `
+      <article class="review-card zine-panel ${idx === 0 ? 'review-card--featured' : ''}">
         <div>
           <div class="review-card__top">
             <div class="stars-row" aria-label="Оценка ${r.rating} из 5">
               ${STAR_SVG.repeat(r.rating)}
             </div>
-            <span class="review-card__flavor">${r.flavor_name}</span>
+            <span class="review-card__flavor">[ ${r.flavor_name} ]</span>
           </div>
           <blockquote>«${r.quote}»</blockquote>
         </div>
         <div class="review-card__author">
-          <strong>${r.author} · ${r.city}</strong>
+          <strong>${r.author} // ${r.city}</strong>
           <span>${r.role}</span>
         </div>
       </article>`

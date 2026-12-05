@@ -1,32 +1,34 @@
-/* Дизайн-токены бренда РАЗРЯД.
-   Переменные --accent и --accent-secondary автоматически обновляются при смене вкуса. */
+/* Дизайн-токены редакции БРУТАЛ-ЗИН (РАЗРЯД).
+   Переменные --accent и --accent-secondary обновляются на лету при смене вкуса. */
 
 :root {
   --bg-deep: #05070d;
-  --bg-panel: rgba(11, 16, 27, 0.76);
-  --bg-panel-strong: rgba(14, 20, 34, 0.9);
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-accent: rgba(184, 255, 44, 0.42);
+  --bg-card: #0c0f17;
+  --bg-card-alt: #101420;
 
-  --text-main: #f4f7fb;
-  --text-muted: #98a4b8;
-  --text-dim: #647187;
+  --ink-main: #f4f1ea;
+  --ink-muted: #a4adbd;
+  --ink-dim: #687387;
+  --ink-dark: #06080e;
+
+  --line-raw: rgba(244, 241, 234, 0.24);
+  --line-strong: rgba(244, 241, 234, 0.78);
 
   --accent: #b8ff2c;
   --accent-secondary: #18e299;
-  --accent-glow: rgba(184, 255, 44, 0.24);
+  --accent-glow: rgba(184, 255, 44, 0.22);
+  --border-accent: rgba(184, 255, 44, 0.65);
 
   --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 12px;
-  --radius-pill: 999px;
+  --radius-sharp: 3px;
+  --shadow-hard: 6px 6px 0px #000000;
+  --shadow-accent: 5px 5px 0px var(--accent);
 
-  --container-max: 1280px;
-  --header-height: 76px;
+  --container-max: 1300px;
+  --header-height: 72px;
 }
 
 *,
@@ -37,9 +39,9 @@
 
 html {
   background-color: var(--bg-deep);
-  color: var(--text-main);
+  color: var(--ink-main);
   font-family: var(--font-body);
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   scroll-behavior: auto;
 }
