@@ -64,6 +64,7 @@ export function createCondensationDroplets({
   heroCount = 160,
   microCount = 260,
   slidingCount = 6,
+  lidDewCount = 34,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'condensation-droplets';
@@ -165,6 +166,35 @@ export function createCondensationDroplets({
   }
   microMesh.instanceMatrix.needsUpdate = true;
   group.add(microMesh);
+
+  // 2b. Мелкие капли холодной росы на плоскости верхней крышки (в обход ключа и клапана)
+  if (lidDewCount > 0) {
+    const lidMesh = new THREE.InstancedMesh(microGeo, dewMaterial, lidDewCount);
+    const upVec = new THREE.Vector3(0, 1, 0);
+    let lidPlaced = 0;
+    let lidGuard = 0;
+    while (lidPlaced < lidDewCount && lidGuard < lidDewCount * 16) {
+      lidGuard++;
+      const rad = 0.24 + rand() * 0.39;
+      const ang = rand() * Math.PI * 2;
+      const lx = Math.sin(ang) * rad;
+      const lz = Math.cos(ang) * rad;
+
+      // Пропускаем коридор ключа-открывашки и питьевого отверстия
+      if (Math.abs(lx) < 0.23 && lz > -0.38 && lz < 0.46) continue;
+
+      const dropR = 0.008 + rand() * 0.015;
+      dummy.position.set(lx, 1.551, lz);
+      dummy.quaternion.setFromUnitVectors(zAxis, upVec);
+      dummy.scale.set(dropR, dropR, dropR * 0.58);
+      dummy.updateMatrix();
+      lidMesh.setMatrixAt(lidPlaced, dummy.matrix);
+      lidPlaced++;
+    }
+    lidMesh.count = lidPlaced;
+    lidMesh.instanceMatrix.needsUpdate = true;
+    group.add(lidMesh);
+  }
 
   // 3. Живые стекающие капли (медленно скользят вниз по холодной банке)
   const sliders = [];
