@@ -1,0 +1,9 @@
+[project]
+name = "razryad-landing"
+version = "1.0.0"
+description = "Модульный 3D-лендинг газировки РАЗРЯД на FastAPI и Three.js"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

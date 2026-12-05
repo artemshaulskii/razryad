@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>РАЗРЯД — газировка с чистым напряжением</title>
+    <meta
+      name="description"
+      content="РАЗРЯД — крафтовая сильногазированная сода с натуральными соками и экстремальной карбонизацией 6,4 г/л. Собери свою коробку банок."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/variables.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+    <link rel="stylesheet" href="/styles/components.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm",
+          "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger/+esm",
+          "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Фоновая 3D-сцена с летающей брендированной банкой и каплями конденсата -->
+    <canvas id="webgl-stage" aria-label="Интерактивная 3D-банка газировки РАЗРЯД"></canvas>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <div class="ambient-vignette" aria-hidden="true"></div>
+
+    <!-- Навигация -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#hero" class="brand-logo" data-nav>
+          <span class="brand-logo__bolt" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13.5 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13.5 2Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-logo__text" id="navBrandName">РАЗРЯД</span>
+          <span class="brand-logo__tag">330 МЛ</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Разделы сайта">
+          <a href="#story" data-nav>История</a>
+          <a href="#flavors" data-nav>Вкусы</a>
+          <a href="#reviews" data-nav>Отзывы</a>
+          <a href="#buy" data-nav>Купить коробку</a>
+        </nav>
+
+        <a href="#buy" class="header-cta" data-nav id="headerOrderBtn">
+          <span>Заказать коробку</span>
+          <strong class="header-cta__badge" id="headerCartBadge">12 шт</strong>
+        </a>
+      </div>
+    </header>
+
+    <main id="page-main">
+      <!-- 1. HERO: Название бренда, девиз и главная подача -->
+      <section id="hero" class="section hero-section" data-section="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="kicker-pill" id="heroKicker">
+              <span class="kicker-pill__dot"></span>
+              <span>Крафтовая сильногазированная сода · 0 г белого сахара</span>
+            </div>
+
+            <h1 class="hero-title" id="heroBrandTitle">РАЗРЯД</h1>
+
+            <blockquote class="brand-motto" id="heroMotto">
+              — 330 мл чистого напряжения — включает с первого щелчка.
+            </blockquote>
+
+            <p class="hero-lead" id="heroLead">
+              Холодный алюминий в живых каплях росы, натуральные соки прямого отжима, экстракт зелёного кофе и экстремальная карбонизация 6,4 г/л.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#buy" class="btn btn--primary" data-nav>
+                <span>Купить коробку от 790 ₽</span>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a href="#flavors" class="btn btn--ghost" data-nav>Испытать 4 вкуса</a>
+            </div>
+
+            <div class="hero-specs">
+              <div class="spec-chip">
+                <span class="spec-chip__val">6,4 г/л</span>
+                <span class="spec-chip__lbl">Уровень CO₂</span>
+              </div>
+              <div class="spec-chip">
+                <span class="spec-chip__val">+2 °C</span>
+                <span class="spec-chip__lbl">Ледяной розлив</span>
+              </div>
+              <div class="spec-chip">
+                <span class="spec-chip__val">0 г</span>
+                <span class="spec-chip__lbl">Белого сахара</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая зона: сцена для 3D-банки -->
+          <div class="can-stage-slot can-stage-slot--hero" aria-hidden="true">
+            <div class="stage-hud">
+              <span class="stage-hud__code" id="hudFlavorCode">220V-01 // ELECTRO LIME</span>
+              <span class="stage-hud__hint">Листай вниз — банка летит с тобой</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ИСТОРИЯ БРЕНДА И ДЕВИЗ -->
+      <section id="story" class="section story-section" data-section="story">
+        <div class="container story-grid">
+          <!-- Левая зона: 3D-банка крупным планом с каплями конденсата -->
+          <div class="can-stage-slot can-stage-slot--story" aria-hidden="true">
+            <div class="stage-caption">
+              <span class="mono-tag">КОНДЕНСАТ ХОЛОДНОГО ЦЕХА · +2 °C</span>
+            </div>
+          </div>
+
+          <div class="story-card glass-panel">
+            <span class="section-eyebrow" id="storyEyebrow">01 — История и характер</span>
+            <h2 class="section-title" id="storyHeadline">
+              Собрана в бывшей электролаборатории, чтобы будить без приторного сиропа
+            </h2>
+
+            <div class="story-motto-banner">
+              <span class="story-motto-banner__label">Девиз марки</span>
+              <p id="storyMottoText">— «330 мл чистого напряжения — включает с первого щелчка»</p>
+            </div>
+
+            <div class="story-paragraphs" id="storyParagraphs"></div>
+
+            <div class="metrics-grid" id="storyMetrics"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ВКУСЫ (Sticky-секция: банка вращается и меняет этикетку) -->
+      <section id="flavors" class="flavors-track" data-section="flavors">
+        <div class="flavors-sticky">
+          <div class="container flavors-grid">
+            <div class="flavors-left">
+              <div class="flavors-top-row">
+                <span class="section-eyebrow">02 — Линейка вкусов</span>
+                <span class="flavor-counter" id="flavorCounter">01 / 04</span>
+              </div>
+
+              <div class="flavor-tabs" id="flavorTabs" role="tablist" aria-label="Переключение вкусов"></div>
+
+              <div class="flavor-card-host" id="flavorCardHost"></div>
+            </div>
+
+            <!-- Правая зона: вращающаяся 3D-банка со сменой неоновой этикетки -->
+            <div class="can-stage-slot can-stage-slot--flavors" aria-hidden="true">
+              <div class="flavor-bg-num" id="flavorGiantIndex">01</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ОТЗЫВЫ ПОКУПАТЕЛЕЙ -->
+      <section id="reviews" class="section reviews-section" data-section="reviews">
+        <div class="container reviews-grid-layout">
+          <div class="reviews-sidebar">
+            <span class="section-eyebrow">03 — Отзывы</span>
+            <h2 class="section-title">Что говорят те, кто уже держит коробку в холодильнике</h2>
+            <div class="rating-summary glass-panel">
+              <div class="rating-summary__score">4.95</div>
+              <div class="rating-summary__meta">
+                <div class="stars-row" aria-label="Оценка 5 из 5">
+                  <svg viewBox="0 0 20 20"><path d="M10 1.5L12.6 6.8L18.5 7.6L14.2 11.7L15.2 17.5L10 14.8L4.8 17.5L5.8 11.7L1.5 7.6L7.4 6.8L10 1.5Z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M10 1.5L12.6 6.8L18.5 7.6L14.2 11.7L15.2 17.5L10 14.8L4.8 17.5L5.8 11.7L1.5 7.6L7.4 6.8L10 1.5Z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M10 1.5L12.6 6.8L18.5 7.6L14.2 11.7L15.2 17.5L10 14.8L4.8 17.5L5.8 11.7L1.5 7.6L7.4 6.8L10 1.5Z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M10 1.5L12.6 6.8L18.5 7.6L14.2 11.7L15.2 17.5L10 14.8L4.8 17.5L5.8 11.7L1.5 7.6L7.4 6.8L10 1.5Z" fill="currentColor"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M10 1.5L12.6 6.8L18.5 7.6L14.2 11.7L15.2 17.5L10 14.8L4.8 17.5L5.8 11.7L1.5 7.6L7.4 6.8L10 1.5Z" fill="currentColor"/></svg>
+                </div>
+                <span>Средняя оценка по 1 480 заказанным коробкам</span>
+              </div>
+            </div>
+            <!-- Нижняя левая зона под банку в секции отзывов -->
+            <div class="can-stage-slot can-stage-slot--reviews" aria-hidden="true"></div>
+          </div>
+
+          <div class="reviews-cards" id="reviewsList"></div>
+        </div>
+      </section>
+
+      <!-- 5. ПОКУПКА КОРОБКИ БАНОК -->
+      <section id="buy" class="section buy-section" data-section="buy">
+        <div class="container">
+          <div class="buy-header">
+            <span class="section-eyebrow">04 — Заказать с завода</span>
+            <h2 class="section-title">Забери коробку ледяного «РАЗРЯДА»</h2>
+            <p class="buy-subtitle">
+              Выбери любимый вкус или собери ассорти — банка в центре сразу покажет твой выбор.
+            </p>
+          </div>
+
+          <div class="buy-workbench">
+            <!-- Левая колонка: выбор вкуса и размера коробки -->
+            <div class="buy-config glass-panel">
+              <div class="config-block">
+                <span class="config-label">1. Вкус в коробке</span>
+                <div class="flavor-selector" id="buyFlavorSelector" role="radiogroup" aria-label="Выбор вкуса"></div>
+                <p class="selected-flavor-note" id="buyFlavorNote"></p>
+              </div>
+
+              <div class="config-block">
+                <span class="config-label">2. Размер коробки</span>
+                <div class="box-selector" id="buyBoxSelector" role="radiogroup" aria-label="Размер коробки"></div>
+              </div>
+            </div>
+
+            <!-- Центральная колонка: подиум для 3D-банки -->
+            <div class="buy-pedestal" aria-hidden="true">
+              <div class="pedestal-ring"></div>
+              <div class="pedestal-caption" id="pedestalCaption">12 банок · 330 мл</div>
+            </div>
+
+            <!-- Правая колонка: расчёт стоимости и быстрое оформление через FastAPI -->
+            <form class="buy-checkout glass-panel" id="orderForm">
+              <span class="config-label">3. Итог и быстрая отправка</span>
+
+              <div class="checkout-quantity">
+                <span>Количество коробок</span>
+                <div class="qty-stepper">
+                  <button type="button" id="qtyMinus" aria-label="Уменьшить количество">−</button>
+                  <span id="qtyValue">1</span>
+                  <button type="button" id="qtyPlus" aria-label="Увеличить количество">+</button>
+                </div>
+              </div>
+
+              <div class="checkout-fields">
+                <label class="field">
+                  <span>Имя получателя</span>
+                  <input type="text" name="customer_name" id="orderName" placeholder="Артём" required minlength="2" />
+                </label>
+                <label class="field">
+                  <span>Телефон или Telegram</span>
+                  <input type="text" name="customer_contact" id="orderContact" placeholder="+7 (999) 123-45-67" required minlength="5" />
+                </label>
+                <label class="field">
+                  <span>Город доставки</span>
+                  <input type="text" name="delivery_city" id="orderCity" value="Москва" required minlength="2" />
+                </label>
+              </div>
+
+              <div class="price-breakdown">
+                <div class="price-row">
+                  <span id="summaryBoxLabel">Рабочий блок · 12 банок</span>
+                  <strong id="summarySubtotal">1 450 ₽</strong>
+                </div>
+                <div class="price-row">
+                  <span>Доставка по РФ</span>
+                  <strong id="summaryShipping">290 ₽</strong>
+                </div>
+                <div class="price-row price-row--total">
+                  <span>К оплате</span>
+                  <strong id="summaryTotal">1 740 ₽</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--full" id="submitOrderBtn">
+                <span>Оформить коробку</span>
+              </button>
+
+              <p class="shipping-hint" id="shippingHint">
+                Бесплатная доставка от 2 000 ₽. Отгружаем в термоупаковке за 24 часа.
+              </p>
+
+              <div class="order-result" id="orderResult" hidden></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>РАЗРЯД</strong>
+          <span>Крафтовая электро-газировка · Екатеринбург · 330 мл</span>
+        </div>
+        <div class="footer-links">
+          <a href="/docs" target="_blank" rel="noopener">FastAPI Swagger (/docs)</a>
+          <a href="/api/catalog" target="_blank" rel="noopener">JSON Каталог (/api/catalog)</a>
+        </div>
+        <small class="footer-copy">© 2026 РАЗРЯД. Концепт-лендинг с процедурной 3D-банкой.</small>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

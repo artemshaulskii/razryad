@@ -1,0 +1,326 @@
+/* Фоновый 3D-холст, сетка секций и адаптивная раскладка */
+
+#webgl-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+.ambient-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.75), transparent 85%);
+}
+
+.ambient-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(3, 5, 10, 0.72) 100%);
+}
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 5;
+}
+
+.container {
+  width: min(var(--container-max), calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* Шапка */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: var(--header-height);
+  backdrop-filter: blur(16px);
+  background: rgba(5, 7, 13, 0.68);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.main-nav a {
+  transition: color 0.22s ease;
+}
+
+.main-nav a:hover {
+  color: var(--accent);
+}
+
+/* Общие секции */
+.section {
+  padding-block: 112px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.section-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* 1. HERO */
+.hero-section {
+  padding-top: calc(var(--header-height) + 44px);
+  padding-bottom: 72px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.hero-copy {
+  max-width: 620px;
+}
+
+.can-stage-slot {
+  position: relative;
+  min-height: 480px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* 2. ИСТОРИЯ */
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 44px;
+}
+
+.story-card {
+  padding: clamp(28px, 3.6vw, 46px);
+}
+
+/* 3. ВКУСЫ (Sticky-лента) */
+.flavors-track {
+  position: relative;
+  height: 360vh;
+}
+
+.flavors-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: var(--header-height);
+}
+
+.flavors-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.can-stage-slot--flavors {
+  min-height: 500px;
+  align-items: center;
+}
+
+/* 4. ОТЗЫВЫ */
+.reviews-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.can-stage-slot--reviews {
+  min-height: 390px;
+}
+
+.reviews-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* 5. КУПИТЬ КОРОБКУ */
+.buy-section {
+  padding-top: 96px;
+  padding-bottom: 110px;
+}
+
+.buy-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 44px;
+}
+
+.buy-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.buy-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(240px, 0.78fr) minmax(0, 1.04fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.buy-pedestal {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 22px;
+}
+
+/* Футер */
+.site-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(4, 6, 11, 0.88);
+  padding-block: 32px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-brand strong {
+  font-family: var(--font-display);
+  color: var(--text-main);
+  letter-spacing: 0.04em;
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+/* Адаптив под планшеты и смартфоны */
+@media (max-width: 1040px) {
+  .main-nav {
+    display: none;
+  }
+
+  .hero-grid,
+  .story-grid,
+  .flavors-grid,
+  .reviews-grid-layout,
+  .buy-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .can-stage-slot--hero {
+    min-height: 330px;
+    order: -1;
+  }
+
+  .can-stage-slot--story,
+  .can-stage-slot--reviews {
+    min-height: 240px;
+  }
+
+  .flavors-track {
+    height: auto;
+    padding-block: 80px;
+  }
+
+  .flavors-sticky {
+    position: relative;
+    height: auto;
+    padding-top: 0;
+  }
+
+  .can-stage-slot--flavors {
+    min-height: 320px;
+    order: -1;
+  }
+
+  .buy-pedestal {
+    min-height: 320px;
+    order: -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  .section {
+    padding-block: 72px;
+    min-height: auto;
+  }
+
+  .reviews-cards {
+    grid-template-columns: 1fr;
+  }
+}
